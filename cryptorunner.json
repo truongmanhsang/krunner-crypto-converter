@@ -1,0 +1,17 @@
+{
+  "KPlugin": {
+    "Authors": [
+      {
+        "Email": "tr.manhsang@gmail.com",
+        "Name": "Truong Manh Sang"
+      }
+    ],
+    "Description": "Crypto Converter",
+    "EnabledByDefault": true,
+    "Icon": "bitcoin-sign",
+    "License": "GPL",
+    "Name": "Crypto Converter",
+    "Version": "1.0",
+    "Website": "https://github.com/truongmanhsang/krunner-crypto-converter"
+  }
+}

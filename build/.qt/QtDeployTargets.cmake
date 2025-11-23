@@ -1,0 +1,2 @@
+set(__QT_DEPLOY_TARGET_krunner_cryptoconverter_FILE /mnt/DATA-2/Projects/cryptorunner/build/bin/krunner_cryptoconverter.so)
+set(__QT_DEPLOY_TARGET_krunner_cryptoconverter_TYPE MODULE_LIBRARY)

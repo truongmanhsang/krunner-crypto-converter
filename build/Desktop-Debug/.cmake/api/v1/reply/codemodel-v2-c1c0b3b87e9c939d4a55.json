@@ -1,0 +1,97 @@
+{
+	"configurations" : 
+	[
+		{
+			"directories" : 
+			[
+				{
+					"build" : ".",
+					"hasInstallRule" : true,
+					"jsonFile" : "directory-.-Debug-2314aab3d8b27a95c505.json",
+					"minimumCMakeVersion" : 
+					{
+						"string" : "3.16"
+					},
+					"projectIndex" : 0,
+					"source" : ".",
+					"targetIndexes" : 
+					[
+						0,
+						1,
+						2,
+						3,
+						4
+					]
+				}
+			],
+			"name" : "Debug",
+			"projects" : 
+			[
+				{
+					"directoryIndexes" : 
+					[
+						0
+					],
+					"name" : "krunner-crypto-converter",
+					"targetIndexes" : 
+					[
+						0,
+						1,
+						2,
+						3,
+						4
+					]
+				}
+			],
+			"targets" : 
+			[
+				{
+					"directoryIndex" : 0,
+					"id" : "fetch-translations::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-fetch-translations-Debug-5a2fb74034e97c8a08f3.json",
+					"name" : "fetch-translations",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "krunner_cryptoconverter::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-krunner_cryptoconverter-Debug-8fdf0f6d18d7a3531309.json",
+					"name" : "krunner_cryptoconverter",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "krunner_cryptoconverter_autogen::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-krunner_cryptoconverter_autogen-Debug-968552409f6f53b2e812.json",
+					"name" : "krunner_cryptoconverter_autogen",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "krunner_cryptoconverter_autogen_timestamp_deps::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-krunner_cryptoconverter_autogen_timestamp_deps-Debug-61d342b8ebc9f6c25422.json",
+					"name" : "krunner_cryptoconverter_autogen_timestamp_deps",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "uninstall::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-uninstall-Debug-54ddbb17f7d43f350d1a.json",
+					"name" : "uninstall",
+					"projectIndex" : 0
+				}
+			]
+		}
+	],
+	"kind" : "codemodel",
+	"paths" : 
+	{
+		"build" : "/mnt/DATA-2/Projects/cryptorunner/build/Desktop-Debug",
+		"source" : "/mnt/DATA-2/Projects/cryptorunner"
+	},
+	"version" : 
+	{
+		"major" : 2,
+		"minor" : 8
+	}
+}

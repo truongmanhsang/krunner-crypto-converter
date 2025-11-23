@@ -1,0 +1,12 @@
+/mnt/DATA-2/Projects/cryptorunner/build/CMakeFiles/uninstall.dir
+/mnt/DATA-2/Projects/cryptorunner/build/CMakeFiles/fetch-translations.dir
+/mnt/DATA-2/Projects/cryptorunner/build/CMakeFiles/krunner_cryptoconverter.dir
+/mnt/DATA-2/Projects/cryptorunner/build/CMakeFiles/test.dir
+/mnt/DATA-2/Projects/cryptorunner/build/CMakeFiles/edit_cache.dir
+/mnt/DATA-2/Projects/cryptorunner/build/CMakeFiles/rebuild_cache.dir
+/mnt/DATA-2/Projects/cryptorunner/build/CMakeFiles/list_install_components.dir
+/mnt/DATA-2/Projects/cryptorunner/build/CMakeFiles/install.dir
+/mnt/DATA-2/Projects/cryptorunner/build/CMakeFiles/install/local.dir
+/mnt/DATA-2/Projects/cryptorunner/build/CMakeFiles/install/strip.dir
+/mnt/DATA-2/Projects/cryptorunner/build/CMakeFiles/krunner_cryptoconverter_autogen_timestamp_deps.dir
+/mnt/DATA-2/Projects/cryptorunner/build/CMakeFiles/krunner_cryptoconverter_autogen.dir

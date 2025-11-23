@@ -1,0 +1,30 @@
+#ifndef CRYPTORUNNER_H
+#define CRYPTORUNNER_H
+
+#include <KRunner/AbstractRunner>
+#include <QNetworkAccessManager>
+#include <QNetworkReply>
+#include <QMap>
+
+class CryptoRunner : public KRunner::AbstractRunner
+{
+    Q_OBJECT
+
+public:
+    CryptoRunner(QObject *parent, const KPluginMetaData &metaData);
+    ~CryptoRunner() override;
+
+    void match(KRunner::RunnerContext &context) override;
+    void run(const KRunner::RunnerContext &context, const KRunner::QueryMatch &match) override;
+
+private:
+    QNetworkAccessManager *m_networkManager;
+    QMap<QString, QString> m_coinCache;  // symbol -> id mapping
+    bool m_coinListLoaded;
+    
+    void loadCoinList();
+    QString findCoinId(const QString &symbol);
+};
+
+#endif
+

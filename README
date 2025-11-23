@@ -1,0 +1,3 @@
+debug:
+
+`journalctl -f | grep -i "CRYPTO\|crypto"`

@@ -1,0 +1,265 @@
+#include "cryptorunner.h"
+#include <KRunner/QueryMatch>
+#include <QJsonDocument>
+#include <QJsonObject>
+#include <QJsonArray>
+#include <QRegularExpression>
+#include <QUrl>
+#include <KLocalizedString>
+#include <QDebug>
+
+CryptoRunner::CryptoRunner(QObject *parent, const KPluginMetaData &metaData)
+    : AbstractRunner(parent, metaData), m_coinListLoaded(false)
+{
+    qCritical() << "========================================";
+    qCritical() << "CRYPTO RUNNER CONSTRUCTOR CALLED!!!";
+    qCritical() << "Plugin Name:" << metaData.name();
+    qCritical() << "Plugin ID:" << metaData.pluginId();
+    qCritical() << "Plugin Description:" << metaData.description();
+    qCritical() << "========================================";
+    
+    m_networkManager = new QNetworkAccessManager(this);
+    qDebug() << "CryptoRunner: Network manager created";
+    
+    setMinLetterCount(3);
+    qDebug() << "CryptoRunner: Min letter count set to 3";
+    
+    QList<KRunner::RunnerSyntax> syntaxes;
+    syntaxes << KRunner::RunnerSyntax(QStringLiteral("1 btc to vnd"), 
+                                       i18n("Convert any cryptocurrency to Vietnamese Dong"));
+    syntaxes << KRunner::RunnerSyntax(QStringLiteral("100 usdt to vnd"), 
+                                       i18n("Supports all coins on CoinGecko"));
+    setSyntaxes(syntaxes);
+    qDebug() << "CryptoRunner: Syntaxes set";
+
+    // Test regex
+    QRegularExpression regex(QStringLiteral("^([0-9.]+)\\s+(\\w+)\\s+to\\s+(vnd)$"), 
+                            QRegularExpression::CaseInsensitiveOption);
+    QString testQuery = QStringLiteral("1 usdt to vnd");  // FIXED LINE
+    QRegularExpressionMatch testMatch = regex.match(testQuery);
+    qDebug() << "CryptoRunner: Regex test with" << testQuery << "- Matches:" << testMatch.hasMatch();
+    if (testMatch.hasMatch()) {
+        qDebug() << "  - Amount:" << testMatch.captured(1);
+        qDebug() << "  - Crypto:" << testMatch.captured(2);
+        qDebug() << "  - Currency:" << testMatch.captured(3);
+    }
+
+    // Load coin list in background
+    qDebug() << "CryptoRunner: Loading coin list...";
+    loadCoinList();
+    
+    qCritical() << "CryptoRunner: INITIALIZATION COMPLETE";
+}
+
+CryptoRunner::~CryptoRunner()
+{
+    qDebug() << "CryptoRunner: Destructor called";
+}
+
+void CryptoRunner::loadCoinList()
+{
+    qDebug() << "CryptoRunner::loadCoinList() called";
+    
+    // Fetch full coin list from CoinGecko
+    QString apiUrl = QStringLiteral("https://api.coingecko.com/api/v3/coins/list");
+    qDebug() << "CryptoRunner: Fetching coin list from" << apiUrl;
+    
+    QNetworkRequest request{QUrl(apiUrl)};
+    QNetworkReply *reply = m_networkManager->get(request);
+    
+    connect(reply, &QNetworkReply::finished, this, [this, reply]() {
+        qDebug() << "CryptoRunner: Coin list response received";
+        
+        if (reply->error() == QNetworkReply::NoError) {
+            QByteArray data = reply->readAll();
+            qDebug() << "CryptoRunner: Response size:" << data.size() << "bytes";
+            
+            QJsonDocument doc = QJsonDocument::fromJson(data);
+            QJsonArray array = doc.array();
+            qDebug() << "CryptoRunner: Parsed" << array.size() << "coins";
+            
+            m_coinCache.clear();
+            for (const QJsonValue &value : array) {
+                QJsonObject coin = value.toObject();
+                QString id = coin[QStringLiteral("id")].toString();
+                QString symbol = coin[QStringLiteral("symbol")].toString().toLower();
+                QString name = coin[QStringLiteral("name")].toString().toLower();
+                
+                // Map both symbol and name to ID
+                m_coinCache[symbol] = id;
+                m_coinCache[name] = id;
+            }
+            
+            m_coinListLoaded = true;
+            qCritical() << "CryptoRunner: Successfully loaded" << m_coinCache.size() << "coin mappings";
+        } else {
+            qWarning() << "CryptoRunner: Error loading coin list:" << reply->errorString();
+        }
+        
+        reply->deleteLater();
+    });
+}
+
+QString CryptoRunner::findCoinId(const QString &symbol)
+{
+    qDebug() << "CryptoRunner::findCoinId(" << symbol << ")";
+    
+    QString lowerSymbol = symbol.toLower();
+    
+    // Check cache first
+    if (m_coinCache.contains(lowerSymbol)) {
+        QString id = m_coinCache[lowerSymbol];
+        qDebug() << "  - Found in cache:" << id;
+        return id;
+    }
+    
+    // Fallback to common coins if cache not loaded yet
+    static const QMap<QString, QString> fallbackMap = {
+        {QStringLiteral("btc"), QStringLiteral("bitcoin")},
+        {QStringLiteral("eth"), QStringLiteral("ethereum")},
+        {QStringLiteral("usdt"), QStringLiteral("tether")},
+        {QStringLiteral("usdc"), QStringLiteral("usd-coin")},
+        {QStringLiteral("bnb"), QStringLiteral("binancecoin")},
+        {QStringLiteral("xrp"), QStringLiteral("ripple")},
+        {QStringLiteral("ada"), QStringLiteral("cardano")},
+        {QStringLiteral("sol"), QStringLiteral("solana")},
+        {QStringLiteral("doge"), QStringLiteral("dogecoin")},
+        {QStringLiteral("dot"), QStringLiteral("polkadot")}
+    };
+    
+    QString fallbackId = fallbackMap.value(lowerSymbol, lowerSymbol);
+    qDebug() << "  - Using fallback:" << fallbackId;
+    return fallbackId;
+}
+
+void CryptoRunner::match(KRunner::RunnerContext &context)
+{
+    qCritical() << "========================================";
+    qCritical() << "CryptoRunner::match() CALLED!!!";
+    qCritical() << "Query:" << context.query();
+    qCritical() << "Is Valid:" << context.isValid();
+    qCritical() << "========================================";
+    
+    if (!context.isValid()) {
+        qWarning() << "CryptoRunner: Context is invalid!";
+        return;
+    }
+
+    QString query = context.query();
+    qDebug() << "CryptoRunner: Processing query:" << query;
+    
+    // Match pattern: <amount> <crypto> to <currency>
+    QRegularExpression regex(QStringLiteral("^([0-9.]+)\\s+(\\w+)\\s+to\\s+(vnd)$"), 
+                             QRegularExpression::CaseInsensitiveOption);
+    QRegularExpressionMatch match = regex.match(query.trimmed());
+    
+    if (!match.hasMatch()) {
+        qDebug() << "CryptoRunner: Regex did NOT match query:" << query;
+        qDebug() << "  - Query trimmed:" << query.trimmed();
+        qDebug() << "  - Expected pattern: <number> <symbol> to vnd";
+        return;
+    }
+    
+    QString amount = match.captured(1);
+    QString crypto = match.captured(2).toLower();
+    QString currency = match.captured(3).toLower();
+    
+    qCritical() << "CryptoRunner: REGEX MATCHED!";
+    qCritical() << "  - Amount:" << amount;
+    qCritical() << "  - Crypto:" << crypto;
+    qCritical() << "  - Currency:" << currency;
+    
+    // Find coin ID dynamically
+    QString cryptoId = findCoinId(crypto);
+    qDebug() << "CryptoRunner: Coin ID:" << cryptoId;
+    
+    // Build CoinGecko API URL
+    QString apiUrl = QStringLiteral("https://api.coingecko.com/api/v3/simple/price?ids=%1&vs_currencies=%2")
+                         .arg(cryptoId, currency);
+    
+    qCritical() << "CryptoRunner: Fetching price from:" << apiUrl;
+    
+    QNetworkRequest request{QUrl(apiUrl)};
+    QNetworkReply *reply = m_networkManager->get(request);
+    
+    connect(reply, &QNetworkReply::finished, this, [this, reply, context, amount, crypto, cryptoId, currency]() mutable {
+        qCritical() << "CryptoRunner: Price API response received";
+        
+        if (!context.isValid()) {
+            qWarning() << "CryptoRunner: Context became invalid!";
+            reply->deleteLater();
+            return;
+        }
+        
+        if (reply->error() != QNetworkReply::NoError) {
+            qCritical() << "CryptoRunner: Network error:" << reply->errorString();
+            reply->deleteLater();
+            return;
+        }
+        
+        QByteArray data = reply->readAll();
+        qDebug() << "CryptoRunner: API Response:" << data;
+        
+        QJsonDocument doc = QJsonDocument::fromJson(data);
+        QJsonObject obj = doc.object();
+        
+        qDebug() << "CryptoRunner: JSON keys:" << obj.keys();
+        
+        if (obj.contains(cryptoId)) {
+            QJsonObject priceObj = obj[cryptoId].toObject();
+            qDebug() << "CryptoRunner: Price object:" << priceObj;
+            
+            if (priceObj.contains(currency)) {
+                double rate = priceObj[currency].toDouble();
+                double amountNum = amount.toDouble();
+                double result = rate * amountNum;
+                
+                qCritical() << "CryptoRunner: CREATING MATCH!!!";
+                qCritical() << "  - Rate:" << rate;
+                qCritical() << "  - Amount:" << amountNum;
+                qCritical() << "  - Result:" << result;
+                
+                KRunner::QueryMatch queryMatch(this);
+                queryMatch.setCategoryRelevance(KRunner::QueryMatch::CategoryRelevance::Highest);
+                queryMatch.setIconName(QStringLiteral("bitcoin-sign"));
+                queryMatch.setText(QStringLiteral("%1 %2 = %L3 VND")
+                                      .arg(amount, crypto.toUpper())
+                                      .arg(result, 0, 'f', 2));
+                queryMatch.setSubtext(i18n("Click to copy to clipboard"));
+                queryMatch.setData(QString::number(result, 'f', 2));
+                queryMatch.setRelevance(1.0);
+                
+                bool added = context.addMatch(queryMatch);
+                qCritical() << "CryptoRunner: Match added successfully:" << added;
+            } else {
+                qWarning() << "CryptoRunner: Currency" << currency << "not found in price object";
+            }
+        } else {
+            qWarning() << "CryptoRunner: Coin" << cryptoId << "not found in response";
+            
+            // Show error message if coin not found
+            KRunner::QueryMatch queryMatch(this);
+            queryMatch.setCategoryRelevance(KRunner::QueryMatch::CategoryRelevance::Low);
+            queryMatch.setIconName(QStringLiteral("dialog-warning"));
+            queryMatch.setText(i18n("Coin '%1' not found", crypto.toUpper()));
+            queryMatch.setSubtext(i18n("Try another symbol or name"));
+            queryMatch.setRelevance(0.5);
+            
+            context.addMatch(queryMatch);
+        }
+        
+        reply->deleteLater();
+    });
+}
+
+void CryptoRunner::run(const KRunner::RunnerContext &context, const KRunner::QueryMatch &match)
+{
+    Q_UNUSED(context)
+    Q_UNUSED(match)
+    qDebug() << "CryptoRunner::run() called";
+}
+
+K_PLUGIN_CLASS_WITH_JSON(CryptoRunner, "cryptorunner.json")
+
+#include "cryptorunner.moc"
+

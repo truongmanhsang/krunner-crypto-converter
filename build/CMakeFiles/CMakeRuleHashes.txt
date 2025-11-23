@@ -1,0 +1,6 @@
+# Hashes of file build rules.
+3c99b524e5487d7fdccba6c28c044fd6 CMakeFiles/fetch-translations
+fc00280c0967c9a410049cf742fe1e77 CMakeFiles/krunner_cryptoconverter_autogen
+14f62558b9fd608e4a7df8fb65ccec9e CMakeFiles/uninstall
+f7f49aa0f5ca1fb4844f0abef0225fad krunner_cryptoconverter_autogen/timestamp
+0b0b7e14610ddab46665af424bc91db4 releaseme
